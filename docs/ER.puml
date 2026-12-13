@@ -1,0 +1,23 @@
+@startuml
+entity deals {
+    id : uuid <<PK>>
+    title : varchar(255)
+    vin : char(17)
+    delivery_city : varchar(100)
+    scheduled_date : date
+    status : enum <<ACTIVE, HOLD, CANCELLED, COMPLETED>>
+    created_at : timestamp
+    updated_at : timestamp
+}
+entity logistics_requests {
+    id : uuid <<PK>>
+    deal_id : uuid <<FK, UNIQUE>>
+    status : enum <<NEW, IN_PROGRESS, COMPLETED>>
+    created_at : timestamp
+    updated_at : timestamp
+    accepted_at : timestamp <<NULLABLE>>
+    completed_at : timestamp <<NULLABLE>>
+    change_pending : boolean <<DEFAULT FALSE>>
+}
+logistics_requests |o--|| deals
+@enduml

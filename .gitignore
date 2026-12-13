@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+__MACOSX/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Logs, editor temp files, and caches
+*.log
+npm-debug.log*
+*.swp
+*.swo
+*.tmp
+*.bak
+.cache/
+
+# Dependencies and generated output
+node_modules/
+coverage/
+dist/
+
+# Local editor settings
+.vscode/
+.idea/
