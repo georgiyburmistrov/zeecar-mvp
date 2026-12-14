@@ -56,7 +56,15 @@ function commit(operation, successMessage, onSuccess) {
     onSuccess?.(result);
     error = null;
   } catch (cause) {
-    error = `Операция не выполнена: ${cause.message}`;
+    const message = `Операция не выполнена: ${cause.message}`;
+    if (createDealModalOpen) {
+      const alert = document.querySelector("#create-deal-error");
+      alert.hidden = false;
+      alert.textContent = message;
+      alert.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    error = message;
     notice = null;
   }
   render();

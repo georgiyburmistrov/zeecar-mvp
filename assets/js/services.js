@@ -102,6 +102,12 @@ export function findRequestByDeal(state, dealId) {
   return state.logistics_requests.find((request) => request.deal_id === dealId) ?? null;
 }
 
+function assertNoRequestForVin(state, vin) {
+  const dealIds = new Set(state.deals.filter((deal) => deal.vin.toUpperCase() === vin).map((deal) => deal.id));
+  const request = state.logistics_requests.find((item) => dealIds.has(item.deal_id));
+  if (request) fail(`Для VIN ${vin} уже есть заявка ${request.id}.`);
+}
+
 export function createDeal(state, values, { now = new Date(), createId = () => globalThis.crypto.randomUUID() } = {}) {
   assertValidState(state);
   const title = typeof values?.title === "string" ? values.title.trim() : "";
@@ -112,6 +118,7 @@ export function createDeal(state, values, { now = new Date(), createId = () => g
   if (title.length < 1 || title.length > 255) fail("Укажите название сделки длиной от 1 до 255 символов.");
   if (!VIN_PATTERN.test(vin)) fail("VIN должен содержать 17 допустимых латинских букв и цифр.");
   assertCityAndDate(deliveryCity, scheduledDate);
+  assertNoRequestForVin(state, vin);
 
   const id = createId();
   if (!UUID_PATTERN.test(id)) fail("Не удалось создать корректный UUID сделки.");
@@ -146,6 +153,7 @@ export function handoffDeal(state, dealId, { now = new Date(), createId = () => 
   if (deal.status !== "ACTIVE") fail("Передать можно только активную сделку.");
   assertCityAndDate(deal.delivery_city, deal.scheduled_date);
   if (!VIN_PATTERN.test(deal.vin)) fail("VIN должен содержать 17 допустимых латинских букв и цифр.");
+  assertNoRequestForVin(state, deal.vin);
 
   const createdAt = timestamp(now);
   const request = {

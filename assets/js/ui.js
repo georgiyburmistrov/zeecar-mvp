@@ -185,6 +185,7 @@ function renderSales(state, selectedDealId, createDealModalOpen) {
       button("Закрыть", "close-create-deal-modal", { className: "modal-close" }),
     ]),
     node("div", { className: "modal-body" }, [
+      node("div", { id: "create-deal-error", className: "notice notice-error", role: "alert", hidden: true }),
       node("div", { className: "form-field" }, [
         node("label", { className: "form-label", for: "new-deal-title", text: "Наименование сделки" }),
         node("input", { id: "new-deal-title", className: "form-control", name: "title", type: "text", maxlength: "255", required: true }),

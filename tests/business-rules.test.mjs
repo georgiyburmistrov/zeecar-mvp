@@ -67,6 +67,19 @@ assert.deepEqual(getMonitoring(initial, now).counts, {
   changePending: 0,
 });
 
+// Старые сделки с одинаковым VIN остаются доступными после загрузки.
+for (const request of initial.logistics_requests) {
+  const source = initial.deals.find((deal) => deal.id === request.deal_id);
+  const legacy = structuredClone(initial);
+  legacy.deals[0].vin = source.vin;
+  const snapshot = JSON.stringify(legacy);
+  const conflict = (error) => error.message.includes(source.vin) && error.message.includes(request.id);
+  assert.throws(() => createDeal(legacy, { ...source, vin: ` ${source.vin.toLowerCase()} ` }), conflict);
+  assert.throws(() => handoffDeal(legacy, dealId), conflict);
+  assert.equal(handoffDeal(legacy, source.id).request.id, request.id);
+  assert.equal(JSON.stringify(legacy), snapshot);
+}
+
 const firstHandoff = handoffDeal(initial, dealId, { now, createId: () => requestId });
 assert.equal(firstHandoff.created, true);
 assert.equal(firstHandoff.request.status, "NEW");
